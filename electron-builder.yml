@@ -1,0 +1,28 @@
+appId: com.zai.aisohbet
+productName: AI Sohbet
+copyright: AI Sohbet
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - "!**/*.map"
+asar: true
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+  - "**/*.node"
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: AI Sohbet
+  artifactName: "${productName}-Kurulum-${version}.${ext}"
+npmRebuild: true

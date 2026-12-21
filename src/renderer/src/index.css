@@ -1,0 +1,132 @@
+@import 'highlight.js/styles/github-dark.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  @apply bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Ubuntu, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 120, 130, 0.4) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 130, 0.4);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Markdown içerik stilleri */
+.md {
+  font-size: var(--chat-fs, 14px);
+  line-height: 1.65;
+  word-break: break-word;
+}
+.md p {
+  @apply my-2;
+}
+.md p:first-child {
+  margin-top: 0;
+}
+.md p:last-child {
+  margin-bottom: 0;
+}
+.md h1 {
+  @apply mb-2 mt-4 text-xl font-bold;
+}
+.md h2 {
+  @apply mb-2 mt-4 text-lg font-bold;
+}
+.md h3 {
+  @apply mb-2 mt-3 text-base font-semibold;
+}
+.md h4 {
+  @apply mb-2 mt-3 text-sm font-semibold;
+}
+.md ul {
+  @apply my-2 list-disc pl-5;
+}
+.md ol {
+  @apply my-2 list-decimal pl-5;
+}
+.md li {
+  @apply my-1;
+}
+.md blockquote {
+  @apply my-2 border-l-4 border-indigo-400/60 pl-3 italic opacity-90;
+}
+.md a {
+  @apply text-indigo-500 underline hover:text-indigo-400;
+}
+.md hr {
+  @apply my-4 border-zinc-300 dark:border-zinc-700;
+}
+.md code {
+  @apply rounded bg-zinc-200/80 px-1 py-0.5 text-[0.88em] dark:bg-zinc-800;
+}
+.md table {
+  @apply my-3 w-full border-collapse text-sm;
+}
+.md th,
+.md td {
+  @apply border border-zinc-300 px-2 py-1 text-left dark:border-zinc-700;
+}
+.md th {
+  @apply bg-zinc-200/70 font-semibold dark:bg-zinc-800/80;
+}
+.md img {
+  @apply my-2 max-w-full rounded-lg;
+}
+
+.code-block pre {
+  @apply p-3 text-[13px] leading-snug;
+  background: #0d1117;
+}
+.code-block code {
+  background: transparent;
+  padding: 0;
+}
+
+mark {
+  @apply rounded-sm bg-yellow-300 px-0.5 dark:bg-yellow-500/60 dark:text-zinc-900;
+}
+
+details.think summary {
+  list-style: none;
+}
+details.think summary::before {
+  content: '▸ ';
+}
+details.think[open] summary::before {
+  content: '▾ ';
+}
+
+.msg-highlight {
+  @apply ring-2 ring-indigo-400;
+}
+
+@keyframes blink-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.streaming-caret::after {
+  content: '▍';
+  @apply text-indigo-400;
+  animation: blink-caret 1s step-end infinite;
+}
