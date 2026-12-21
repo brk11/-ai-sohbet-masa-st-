@@ -14,6 +14,34 @@ export function isAbortError(err) {
   return Boolean(err) && (err.name === 'AbortError' || err.code === 'ABORT_ERR')
 }
 
+function makeFirstByteSignal(external, ms = 45000) {
+  const controller = new AbortController()
+  let timer = null
+  let timedOut = false
+  if (external) {
+    if (external.aborted) controller.abort(external.reason)
+    else external.addEventListener('abort', () => controller.abort(external.reason), { once: true })
+  }
+  if (ms > 0) {
+    timer = setTimeout(() => {
+      timedOut = true
+      controller.abort(new Error('first-byte-timeout'))
+    }, ms)
+  }
+  return {
+    signal: controller.signal,
+    clear() {
+      if (timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+    },
+    wasTimeout() {
+      return timedOut
+    },
+  }
+}
+
 export function joinUrl(base, p) {
   const b = String(base || '').replace(/\/+$/, '')
   const pp = String(p || '').replace(/^\/+/, '')
@@ -136,18 +164,22 @@ function parseToolCalls(raw) {
 export async function chatStream(cfg, messages, opts = {}, handlers = {}, signal) {
   const url = joinUrl(cfg.baseUrl, 'chat/completions')
   const body = buildBody(cfg, messages, { stream: true, tools: opts.tools })
+  const firstByte = makeFirstByteSignal(signal, 45000)
   let res
   try {
-    res = await fetch(url, { method: 'POST', headers: headers(cfg), body: JSON.stringify(body), signal })
+    res = await fetch(url, { method: 'POST', headers: headers(cfg), body: JSON.stringify(body), signal: firstByte.signal })
   } catch (err) {
+    firstByte.clear()
+    if (firstByte.wasTimeout()) throw new ProviderError('Sunucu yanıt vermeye başlamadı (45 sn). Model şu an yanıt vermiyor; /model ile farklı bir model seçin.', { retryable: false })
     if (isAbortError(err)) throw err
     throw networkError(err)
   }
-  if (!res.ok) throw statusToMessage(res.status, await res.text().catch(() => ''))
-  if (!res.body) throw new ProviderError('Sunucu boş yanıt döndürdü.')
+  if (!res.ok) { firstByte.clear(); throw statusToMessage(res.status, await res.text().catch(() => '')) }
+  if (!res.body) { firstByte.clear(); throw new ProviderError('Sunucu boş yanıt döndürdü.') }
 
   const contentType = String(res.headers.get('content-type') || '').toLowerCase()
   if (contentType.includes('application/json')) {
+    firstByte.clear()
     // Sunucu akış yerine düz JSON döndürdüyse
     const json = await res.json().catch(() => null)
     if (!json) throw new ProviderError('Sunucu geçersiz JSON döndürdü.')
@@ -231,10 +263,18 @@ export async function chatStream(cfg, messages, opts = {}, handlers = {}, signal
     if (choice.finish_reason) finishReason = choice.finish_reason
   }
 
+  let clearedFirstByte = false
+  const clearFirstByteOnce = () => {
+    if (!clearedFirstByte) {
+      clearedFirstByte = true
+      firstByte.clear()
+    }
+  }
   try {
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
+      clearFirstByteOnce()
       buffer += decoder.decode(value, { stream: true })
       let idx
       while ((idx = buffer.indexOf('\n')) >= 0) {
@@ -244,9 +284,12 @@ export async function chatStream(cfg, messages, opts = {}, handlers = {}, signal
       }
     }
   } catch (err) {
+    clearFirstByteOnce()
+    if (firstByte.wasTimeout()) throw new ProviderError('Sunucu yanıt vermeye başlamadı (45 sn). Model şu an yanıt vermiyor; /model ile farklı bir model seçin.', { retryable: false })
     if (isAbortError(err) || err instanceof ProviderError) throw err
     throw networkError(err)
   }
+  clearFirstByteOnce()
   if (buffer.trim()) processLine(buffer)
 
   const toolCalls = [...acc.values()].filter((t) => t.name)
@@ -267,15 +310,19 @@ export async function complete(cfg, messages, opts = {}, signal) {
     temperature: opts.temperature,
     maxTokens: opts.maxTokens,
   })
+  const firstByte = makeFirstByteSignal(signal, 45000)
   let res
   try {
-    res = await fetch(url, { method: 'POST', headers: headers(cfg), body: JSON.stringify(body), signal })
+    res = await fetch(url, { method: 'POST', headers: headers(cfg), body: JSON.stringify(body), signal: firstByte.signal })
   } catch (err) {
+    firstByte.clear()
+    if (firstByte.wasTimeout()) throw new ProviderError('Sunucu yanıt vermeye başlamadı (45 sn). Model şu an yanıt vermiyor; /model ile farklı bir model seçin.', { retryable: false })
     if (isAbortError(err)) throw err
     throw networkError(err)
   }
-  if (!res.ok) throw statusToMessage(res.status, await res.text().catch(() => ''))
+  if (!res.ok) { firstByte.clear(); throw statusToMessage(res.status, await res.text().catch(() => '')) }
   const json = await res.json().catch(() => null)
+  firstByte.clear()
   const msg = json?.choices?.[0]?.message?.content
   if (typeof msg === 'string') return stripThinkBlocks(msg)
   if (Array.isArray(msg)) {

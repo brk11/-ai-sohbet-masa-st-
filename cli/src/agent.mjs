@@ -144,9 +144,8 @@ export async function runAgent(opts) {
     const system = buildSystemPrompt({ cfg, root, todos })
     const history = buildHistory(messages)
     const apiMessages = [{ role: 'system', content: system }, ...history]
-    const tools = allowTools
-      ? TOOLS.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }))
-      : undefined
+    // TOOLS zaten OpenAI araç şemasında (type/function) tanımlı; yeniden sarmalama gerekmez.
+    const tools = allowTools ? TOOLS : undefined
 
     cb.onRoundStart?.()
     let roundContent = ''

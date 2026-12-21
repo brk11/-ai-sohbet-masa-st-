@@ -68,6 +68,10 @@ export function createTui({ printMode = false, noColor = false, cfg }) {
   const callbacks = {
     onRoundStart() {
       resetRound()
+      if (cfg.showReasoning) {
+        reasoningOpen = true
+        status.write(cStatus.dim('✻ Düşünüyor… '))
+      }
     },
     onReasoning(delta) {
       if (!delta || bulletWritten || !cfg.showReasoning) return

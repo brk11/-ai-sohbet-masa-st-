@@ -12,20 +12,18 @@ export const SESSIONS_DIR = path.join(APP_DIR, 'sessions')
 export const LEGACY_KEY_FILE = path.join(CLI_DIR, '.key')
 
 export const DEFAULT_BASE_URL = 'https://integrate.api.nvidia.com/v1'
-export const DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b'
+export const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b'
 
 // AI Sohbet uygulamasındaki model listesiyle aynı
 export const POPULAR_MODELS = [
-  'moonshotai/kimi-k3.1-pro',
-  'qwen/qwen4-35b-a3b',
+  'nvidia/nemotron-3.5-lightning-30b-a3b',
   'nvidia/nemotron-3-ultra-550b-a55b',
   'nvidia/nemotron-3.5-super-vl-120b-a12b',
-  'nvidia/nemotron-3.5-lightning-30b-a3b',
   'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
+  'moonshotai/kimi-k3.1-pro',
   'z-ai/glm-5.3-flash',
   'minimaxai/minimax-m3.1-flash',
-  'google/gemma-3-12b-it',
-  'google/gemma-3-4b-it',
+  'qwen/qwen4-35b-a3b',
   'stepfun-ai/step-5-preview',
   'thinkingmachines/inkling-2-small',
   'thinkingmachines/inkling-2-mini',
